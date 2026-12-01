@@ -251,12 +251,6 @@
                     </div>
 
                     <div class="inline-flex items-center gap-1.5 p-1 rounded-xl bg-pitch border border-borderSubtle">
-                        <button onclick="setMatrixMonth(10)" id="btnMonth10" class="px-3 py-1.5 text-xs font-medium rounded-lg transition text-slate-400 hover:text-white">
-                            Oktober 2026
-                        </button>
-                        <button onclick="setMatrixMonth(11)" id="btnMonth11" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-slate-800 text-white border border-slate-700">
-                            November 2026
-                        </button>
                         <select id="matrixMonthSelect" onchange="setMatrixMonth(parseInt(this.value, 10))" class="bg-slate-900 text-slate-200 text-xs font-medium rounded-lg px-2.5 py-1.5 border border-slate-700 focus:outline-none focus:border-purple-500">
                             <option value="1">1 - Januari</option>
                             <option value="2">2 - Februari</option>
@@ -297,7 +291,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-white">Slicer Bisnis Area (Filter Progress Penyelesaian 2026)</h3>
-                        <p class="text-xs text-slate-400">Filter serentak untuk Progress Bulanan (Jan–Nov), Mingguan (Nov 2026), dan Harian (Nov 2026 tgl 1–31)</p>
+                        <p class="text-xs text-slate-400">Filter serentak untuk Progress Bulanan (Jan–Des), Mingguan (Nov 2026), dan Harian (tgl 1–31)</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-1.5" id="slicerButtonsContainer"></div>
@@ -307,7 +301,7 @@
             <div class="glass-card rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/50">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-borderSubtle">
                     <div>
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-400">Modul A • Month Date (Jan – Nov 2026)</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-400">Modul A • Month Date (Jan – Des 2026)</span>
                         <h3 class="text-base font-bold text-white">PROGRESS BULANAN 2026</h3>
                     </div>
                     <div class="flex items-center gap-2">
@@ -1407,19 +1401,6 @@
             const sel = document.getElementById('matrixMonthSelect');
             if (sel) sel.value = String(monthNum);
 
-            const b10 = document.getElementById('btnMonth10');
-            const b11 = document.getElementById('btnMonth11');
-            if (b10) {
-                b10.className = monthNum === 10
-                    ? 'px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-slate-800 text-white border border-slate-700'
-                    : 'px-3 py-1.5 text-xs font-medium rounded-lg transition text-slate-400 hover:text-white';
-            }
-            if (b11) {
-                b11.className = monthNum === 11
-                    ? 'px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-slate-800 text-white border border-slate-700'
-                    : 'px-3 py-1.5 text-xs font-medium rounded-lg transition text-slate-400 hover:text-white';
-            }
-
             renderDailyMatrixSection();
         }
 
@@ -1627,11 +1608,11 @@
         }
 
         function renderMonthlyProgressModule() {
-            const labels = Array.from({ length: 11 }, (_, i) => `${i + 1} (${MONTH_NAMES_ID[i + 1].slice(0, 3)})`);
-            const values = new Array(11).fill(0);
+            const labels = Array.from({ length: 12 }, (_, i) => `${i + 1} (${MONTH_NAMES_ID[i + 1].slice(0, 3)})`);
+            const values = new Array(12).fill(0);
             const activeAreas = getActiveAreas();
 
-            for (let m = 1; m <= 11; m++) {
+            for (let m = 1; m <= 12; m++) {
                 const mat = appData.dikerjakanByMonth[m] || createEmptyMatrix31();
                 activeAreas.forEach(area => {
                     values[m - 1] += (mat[area] || []).reduce((a, b) => a + b, 0);
@@ -2305,7 +2286,11 @@
                     if (y < 100) y += 2000;
                     const p1 = parseInt(m[1], 10);
                     const p2 = parseInt(m[2], 10);
-                    if (p2 > 12 && p1 <= 12) return { day: p2, month: p1, year: y };
+                    // Jika bagian kedua > 12 (misal 11/29/2026 dari Google Sheets US locale), berarti MM/DD/YYYY
+                    if (p2 > 12 && p1 >= 1 && p1 <= 12) return { day: p2, month: p1, year: y };
+                    // Jika bagian pertama > 12 (misal 29/11/2026), berarti DD/MM/YYYY
+                    if (p1 > 12 && p2 >= 1 && p2 <= 12) return { day: p1, month: p2, year: y };
+                    // Default DD/MM/YYYY untuk ambiguitas <= 12
                     return { day: p1, month: p2, year: y };
                 }
                 m = s.match(/^(\d{1,2})[-\/\s]([A-Za-z]+)[-\/\s](\d{2,4})/);
@@ -2463,18 +2448,20 @@
 
                 const rawWorkDtStr = idxWorkDt >= 0 ? (row[idxWorkDt] || '').trim() : '';
                 const parsedWorkObj = parseFlexDateParts(rawWorkDtStr);
-                const tglWork = (idxTglWork >= 0 && !isNaN(parseInt(row[idxTglWork], 10))) ? parseInt(row[idxTglWork], 10) : (parsedWorkObj ? parsedWorkObj.day : NaN);
-                const monthWork = (idxMonthWork >= 0 && !isNaN(parseMonthVal(row[idxMonthWork]))) ? parseMonthVal(row[idxMonthWork]) : (parsedWorkObj ? parsedWorkObj.month : NaN);
-                let yearWork = (idxYearWork >= 0 && !isNaN(normalizeYearVal(row[idxYearWork]))) ? normalizeYearVal(row[idxYearWork]) : (parsedWorkObj ? parsedWorkObj.year : NaN);
-                const finalTglWork = (!isNaN(tglWork) && tglWork >= 1 && tglWork <= 31)
-                    ? tglWork
-                    : (parsedWorkObj ? parsedWorkObj.day : (statusKey === 'selesai' && !isPre2026 ? dayRec : NaN));
-                const finalMonthWork = (!isNaN(monthWork) && monthWork >= 1 && monthWork <= 12)
-                    ? monthWork
-                    : (parsedWorkObj ? parsedWorkObj.month : (statusKey === 'selesai' && !isPre2026 ? monthRec : NaN));
-                let finalYearWork = (!isNaN(yearWork))
-                    ? yearWork
-                    : (parsedWorkObj ? parsedWorkObj.year : (statusKey === 'selesai' && !isPre2026 ? effYearRec : NaN));
+                const tglWork = (idxTglWork >= 0 && !isNaN(parseInt(row[idxTglWork], 10))) ? parseInt(row[idxTglWork], 10) : NaN;
+                const monthWork = (idxMonthWork >= 0 && !isNaN(parseMonthVal(row[idxMonthWork]))) ? parseMonthVal(row[idxMonthWork]) : NaN;
+                let yearWork = (idxYearWork >= 0 && !isNaN(normalizeYearVal(row[idxYearWork]))) ? normalizeYearVal(row[idxYearWork]) : NaN;
+
+                // Prioritaskan hasil parsing langsung dari kolom Work Date jika valid agar tidak tertukar akibat formula sheet
+                const finalTglWork = (parsedWorkObj && parsedWorkObj.day >= 1 && parsedWorkObj.day <= 31)
+                    ? parsedWorkObj.day
+                    : ((!isNaN(tglWork) && tglWork >= 1 && tglWork <= 31) ? tglWork : (statusKey === 'selesai' && !isPre2026 ? dayRec : NaN));
+                const finalMonthWork = (parsedWorkObj && parsedWorkObj.month >= 1 && parsedWorkObj.month <= 12)
+                    ? parsedWorkObj.month
+                    : ((!isNaN(monthWork) && monthWork >= 1 && monthWork <= 12) ? monthWork : (statusKey === 'selesai' && !isPre2026 ? monthRec : NaN));
+                let finalYearWork = (parsedWorkObj && parsedWorkObj.year >= 2000)
+                    ? parsedWorkObj.year
+                    : (!isNaN(yearWork) ? yearWork : (statusKey === 'selesai' && !isPre2026 ? effYearRec : NaN));
                 if (isNaN(finalYearWork) && statusKey === 'selesai' && !isPre2026 && finalMonthWork >= 1 && finalMonthWork <= 12 && finalTglWork >= 1 && finalTglWork <= 31) {
                     finalYearWork = 2026;
                 }
