@@ -464,6 +464,154 @@
         </section>
     </main>
 
+    <!-- ===================================================================== -->
+    <!-- SHEET 2: ANALISA PENDING STATUS 2 & NOTE                              -->
+    <!-- ===================================================================== -->
+    <main id="sheetView-pendingPivot" class="hidden max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+        <!-- Filter Bar -->
+        <section class="glass-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border border-amber-500/25 bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-transparent">
+            <div class="flex flex-wrap items-center gap-1.5" id="ppAreaButtonsContainer"></div>
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="relative min-w-[230px]">
+                    <input type="text" id="ppSearchInput" oninput="renderPendingNotePivotSheet()" placeholder="Cari Pending Status 2 / NOTE..." class="w-full bg-pitch text-slate-200 text-xs rounded-xl pl-3 pr-8 py-2 border border-borderSubtle focus:outline-none focus:border-amber-400">
+                    <button type="button" onclick="document.getElementById('ppSearchInput').value=''; renderPendingNotePivotSheet();" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" title="Hapus pencarian">✕</button>
+                </div>
+                <span class="px-2.5 py-1.5 text-[11px] font-semibold rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/35 active-area-badge">(All)</span>
+            </div>
+        </section>
+
+        <!-- KPI Strip Sheet 2 -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="ppKpiCards"></section>
+
+        <!-- Tabel Analisa 1: Pending Status 2 x Bisnis Area -->
+        <section class="glass-card rounded-2xl overflow-hidden shadow-xl shadow-black/50">
+            <div class="px-4 sm:px-6 py-3.5 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-amber-500/15 via-purple-500/10 to-transparent">
+                <div>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Analisa 1 • Breakdown Kendala Pending</span>
+                    <h2 class="text-sm sm:text-base font-bold text-white">ANALISA PENDING STATUS 2 × BISNIS AREA</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="ppPendingTotalBadge" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">Total: 0 FA</span>
+                    <button onclick="exportPendingNotePivotCSV('pendingStatus2')" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-pitch hover:bg-slate-800 text-slate-200 border border-borderSubtle transition">
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+            <div class="overflow-x-auto max-h-[460px]">
+                <table class="w-full text-xs text-left border-collapse tabular-nums" id="tablePivotPendingStatus2"></table>
+            </div>
+        </section>
+
+        <!-- Tabel Analisa 2: NOTE x Bisnis Area -->
+        <section class="glass-card rounded-2xl overflow-hidden shadow-xl shadow-black/50">
+            <div class="px-4 sm:px-6 py-3.5 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-purple-500/15 via-blue-500/10 to-transparent">
+                <div>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-purple-400">Analisa 2 • Rekap Catatan Lapangan</span>
+                    <h2 class="text-sm sm:text-base font-bold text-white">ANALISA NOTE × BISNIS AREA</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="ppNoteTotalBadge" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30">Total: 0 FA</span>
+                    <button onclick="exportPendingNotePivotCSV('note')" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-pitch hover:bg-slate-800 text-slate-200 border border-borderSubtle transition">
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+            <div class="overflow-x-auto max-h-[460px]">
+                <table class="w-full text-xs text-left border-collapse tabular-nums" id="tablePivotNote"></table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 3: TAMPILAN DATA (FA DJP - PCS)                                 -->
+    <!-- ===================================================================== -->
+    <main id="sheetView-explorer" class="hidden max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 flex-1">
+        <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-white">Tampilan Data Detail (FA DJP - PCS)</h2>
+                    <div class="mt-1">
+                        <span id="explorerModeTag" class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Memuat data...</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="resetExplorerFilters()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-pitch hover:bg-slate-800 text-slate-300 border border-borderSubtle transition">
+                        Reset Filter
+                    </button>
+                    <button onclick="exportFilteredExplorerCSV()" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 transition">
+                        Export Hasil Filter CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                <input type="text" id="expSearchInput" oninput="applyExplorerFilters()" placeholder="Cari FA ID, Nomen, Nama, Alamat, Note..." class="bg-pitch text-slate-200 text-xs rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-blue-500">
+                <select id="expAreaFilter" onchange="applyExplorerFilters()" class="bg-pitch text-slate-200 text-xs rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-blue-500">
+                    <option value="ALL">AREA BUSINESS (Semua)</option>
+                    <option value="Cengkareng">Cengkareng</option>
+                    <option value="Dharmawangsa">Dharmawangsa</option>
+                    <option value="Jatibaru">Jatibaru</option>
+                    <option value="Perdana">Perdana</option>
+                    <option value="Pondok Indah Bintaro">Pondok Indah Bintaro</option>
+                    <option value="Semanan">Semanan</option>
+                </select>
+                <select id="expFaStatusFilter" onchange="applyExplorerFilters()" class="bg-pitch text-slate-200 text-xs rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-blue-500">
+                    <option value="ALL">FA STATUS 2 (Semua)</option>
+                </select>
+                <select id="expStatusFilter" onchange="applyExplorerFilters()" class="bg-pitch text-slate-200 text-xs rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-blue-500">
+                    <option value="ALL">PENDING STATUS 2 (Semua)</option>
+                </select>
+                <select id="expSubkonFilter" onchange="applyExplorerFilters()" class="bg-pitch text-slate-200 text-xs rounded-xl px-3 py-2 border border-borderSubtle focus:outline-none focus:border-blue-500">
+                    <option value="ALL">NOTE (Semua)</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Data Table -->
+        <section class="glass-card rounded-2xl overflow-hidden shadow-xl shadow-black/50">
+            <div class="overflow-x-auto max-h-[600px]">
+                <table class="w-full text-xs text-left border-collapse tabular-nums">
+                    <thead class="sticky top-0 z-10 bg-slate-900 border-b border-borderSubtle text-[11px] uppercase text-slate-400">
+                        <tr>
+                            <th class="px-3.5 py-3 font-semibold">FA ID</th>
+                            <th class="px-3.5 py-3 font-semibold">NOMEN</th>
+                            <th class="px-3.5 py-3 font-semibold">ENTITY NAME</th>
+                            <th class="px-3.5 py-3 font-semibold min-w-[200px]">ADDRESS</th>
+                            <th class="px-3.5 py-3 text-center font-semibold">GMAP</th>
+                            <th class="px-3.5 py-3 font-semibold">AREA BUSINESS</th>
+                            <th class="px-3.5 py-3 font-semibold">SUBKON 2</th>
+                            <th class="px-3.5 py-3 font-semibold">FA STATUS 2</th>
+                            <th class="px-3.5 py-3 font-semibold">PERIODE</th>
+                            <th class="px-3.5 py-3 font-semibold">RECEIVED DT</th>
+                            <th class="px-3.5 py-3 font-semibold">WORK DATE</th>
+                            <th class="px-3.5 py-3 font-semibold">MINGGUAN</th>
+                            <th class="px-3.5 py-3 font-semibold">PENDING STATUS 2</th>
+                            <th class="px-3.5 py-3 font-semibold min-w-[180px]">NOTE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="explorerTableBody" class="divide-y divide-borderSubtle/50"></tbody>
+                </table>
+            </div>
+            <!-- Pagination -->
+            <div class="px-4 py-3 bg-pitch/80 border-t border-borderSubtle flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span id="explorerPaginationInfo" class="text-slate-400">Menampilkan 0 - 0 dari 0 baris</span>
+                <div class="flex items-center gap-2">
+                    <select onchange="changeExplorerPageSize(parseInt(this.value, 10))" class="bg-slate-900 text-slate-200 text-xs rounded-lg px-2 py-1 border border-borderSubtle">
+                        <option value="25" selected>25 / hal</option>
+                        <option value="50">50 / hal</option>
+                        <option value="100">100 / hal</option>
+                    </select>
+                    <button id="btnExpFirst" onclick="goExplorerPage(1)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-borderSubtle text-slate-300 disabled:opacity-40">&laquo;</button>
+                    <button id="btnExpPrev" onclick="goExplorerPage(explorerState.page - 1)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-borderSubtle text-slate-300 disabled:opacity-40">&lsaquo;</button>
+                    <span id="expPageIndicator" class="font-mono text-slate-300 px-1">Hal 1 / 1</span>
+                    <button id="btnExpNext" onclick="goExplorerPage(explorerState.page + 1)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-borderSubtle text-slate-300 disabled:opacity-40">&rsaquo;</button>
+                    <button id="btnExpLast" onclick="goExplorerPage(999999)" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-borderSubtle text-slate-300 disabled:opacity-40">&raquo;</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
     <!-- Footer -->
     <footer class="border-t border-borderSubtle bg-card/40 mt-10">
         <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-center text-center text-xs text-slate-500">
