@@ -344,9 +344,12 @@
                             </div>
                         </div>
                         <div class="bg-pitch/60 border border-borderSubtle rounded-xl p-3.5 flex-1 flex flex-col min-h-[240px]">
-                            <div class="flex items-center justify-between mb-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                                 <span class="text-xs font-medium text-slate-400">Tren Interval Mingguan</span>
-                                <span class="text-xs font-mono font-semibold text-purple-400 tabular-nums" id="weeklyTotalLabel">Grand Total: 0</span>
+                                <div class="flex items-center gap-3">
+                                    <span class="flex items-center gap-1.5 text-[11px] text-amber-300"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span> Target Mingguan (170)</span>
+                                    <span class="text-xs font-mono font-semibold text-purple-400 tabular-nums" id="weeklyTotalLabel">Grand Total: 0</span>
+                                </div>
                             </div>
                             <div class="relative flex-1 w-full min-h-[190px]">
                                 <canvas id="chartWeekly"></canvas>
@@ -1569,10 +1572,10 @@
                     <tbody>${rowsHtml}</tbody>
                     <tfoot class="sticky bottom-0 bg-slate-900/95 border-t border-slate-700 font-bold text-white">
                         <tr>
-                            <td class="px-2.5 py-2">Total (${activeWorkDays}h)</td>
-                            <td class="px-2.5 py-2 text-right font-mono text-blue-300">${fmt(totalActual)}</td>
+                            <td class="px-2.5 py-2">Total</td>
+                            <td class="px-2.5 py-2 text-right font-mono text-white">${fmt(totalActual)}</td>
                             <td class="px-2.5 py-2 text-right font-mono text-amber-300">${fmt(totalTargetPeriod)}</td>
-                            <td class="px-2.5 py-2 text-right font-mono ${totalDiff >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${totalDiff >= 0 ? '+' : ''}${fmt(totalDiff)}</td>
+                            <td class="px-2.5 py-2 text-right font-mono ${totalDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${totalDiff >= 0 ? '+' : ''}${fmt(totalDiff)}</td>
                         </tr>
                     </tfoot>
                 `;
@@ -1584,17 +1587,18 @@
                 if (charts.dailyTarget) charts.dailyTarget.destroy();
 
                 const barColors = actualValues.map(v =>
-                    v >= dailyTarget && dailyTarget > 0
-                        ? 'rgba(16, 185, 129, 0.85)'
-                        : 'rgba(59, 130, 246, 0.78)'
+                    (v >= dailyTarget && dailyTarget > 0)
+                        ? 'rgba(16, 185, 129, 0.78)'
+                        : 'rgba(59, 130, 246, 0.72)'
                 );
                 const barBorders = actualValues.map(v =>
-                    v >= dailyTarget && dailyTarget > 0
-                        ? '#34D399'
-                        : '#60A5FA'
+                    (v >= dailyTarget && dailyTarget > 0)
+                        ? '#10B981'
+                        : '#3B82F6'
                 );
 
                 charts.dailyTarget = new Chart(ctx, {
+                    type: 'bar',
                     data: {
                         labels,
                         datasets: [
@@ -1614,17 +1618,17 @@
                             },
                             {
                                 type: 'bar',
-                                label: 'Hasil Selesai Dikerjakan',
+                                label: 'Selesai Dikerjakan',
                                 data: actualValues,
                                 backgroundColor: barColors,
                                 borderColor: barBorders,
-                                borderWidth: 1,
-                                borderRadius: 6,
+                                borderWidth: 1.5,
+                                borderRadius: 5,
                                 order: 2,
                                 datalabels: {
                                     align: 'end',
                                     anchor: 'end',
-                                    offset: 2,
+                                    offset: 1,
                                     color: '#e2e8f0',
                                     font: { family: 'JetBrains Mono', size: 10, weight: '600' },
                                     formatter: (v) => v > 0 ? v : ''
@@ -1635,7 +1639,7 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        layout: { padding: { top: 22, right: 14, left: 6, bottom: 4 } },
+                        layout: { padding: { top: 24, right: 12, left: 4, bottom: 4 } },
                         plugins: {
                             legend: { display: false },
                             tooltip: {
@@ -1648,7 +1652,8 @@
                                 callbacks: {
                                     title: (items) => `Tanggal ${items[0].label} ${MONTH_NAMES_ID[m]} 2026`,
                                     afterBody: (items) => {
-                                        const act = actualValues[items[0].dataIndex] || 0;
+                                        const idx = items[0].dataIndex;
+                                        const act = actualValues[idx] || 0;
                                         const diff = act - dailyTarget;
                                         const pct = dailyTarget > 0 ? ((act / dailyTarget) * 100).toFixed(1).replace('.', ',') : '0,0';
                                         const sign = diff >= 0 ? '+' : '';
@@ -1663,11 +1668,12 @@
                         scales: {
                             x: {
                                 grid: { color: 'rgba(148, 163, 184, 0.06)', drawBorder: false },
-                                ticks: { color: '#94a3b8', font: { family: 'Inter', size: 10 } }
+                                ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 } }
                             },
                             y: {
                                 beginAtZero: true,
-                                grace: '16%',
+                                suggestedMax: Math.max(dailyTarget + 10, ...actualValues),
+                                grace: '15%',
                                 grid: { color: 'rgba(148, 163, 184, 0.07)', drawBorder: false },
                                 ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } }
                             }
@@ -1675,13 +1681,6 @@
                     }
                 });
             }
-        }
-
-        function renderAllProgressModules() {
-            renderMonthlyProgressModule();
-            renderWeeklyProgressModule();
-            renderDailyProgressModule();
-            renderDailyTargetComparisonModule();
         }
 
         function renderProgressTable(tableId, labelHeader, labels, values) {
@@ -1826,10 +1825,113 @@
                 return m ? m[1] : lbl.slice(0, 12);
             });
 
+            const WEEKLY_TARGET = 170;
             const total = renderProgressTable('tableProgressWeekly', 'MINGGUAN', labels, values);
             const totEl = document.getElementById('weeklyTotalLabel');
             if (totEl) totEl.textContent = `Grand Total: ${fmt(total)} FA`;
-            charts.weekly = renderSmoothLineChart('chartWeekly', charts.weekly, shortLabels, values);
+
+            const canvas = document.getElementById('chartWeekly');
+            if (canvas && typeof Chart !== 'undefined') {
+                const ctx = canvas.getContext('2d');
+                if (charts.weekly) charts.weekly.destroy();
+
+                const strokeGradient = ctx.createLinearGradient(0, 0, canvas.width || 600, 0);
+                strokeGradient.addColorStop(0, '#3B82F6');
+                strokeGradient.addColorStop(0.5, '#6366F1');
+                strokeGradient.addColorStop(1, '#8B5CF6');
+
+                const fillGradient = ctx.createLinearGradient(0, 0, 0, 260);
+                fillGradient.addColorStop(0, 'rgba(59, 130, 246, 0.28)');
+                fillGradient.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+
+                charts.weekly = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: shortLabels,
+                        datasets: [
+                            {
+                                label: 'Target Mingguan',
+                                data: new Array(shortLabels.length).fill(WEEKLY_TARGET),
+                                borderColor: '#FBBF24',
+                                backgroundColor: 'rgba(251, 191, 36, 0.15)',
+                                borderWidth: 2.5,
+                                borderDash: [6, 4],
+                                pointRadius: 0,
+                                pointHoverRadius: 4,
+                                fill: false,
+                                order: 1,
+                                datalabels: { display: false }
+                            },
+                            {
+                                label: 'Selesai Dikerjakan',
+                                data: values,
+                                borderColor: strokeGradient,
+                                backgroundColor: fillGradient,
+                                borderWidth: 2.5,
+                                fill: true,
+                                tension: 0.32,
+                                pointBackgroundColor: '#0E1320',
+                                pointBorderColor: '#8B5CF6',
+                                pointBorderWidth: 2,
+                                pointRadius: 3.5,
+                                pointHoverRadius: 6,
+                                pointHoverBackgroundColor: '#8B5CF6',
+                                order: 2,
+                                datalabels: {
+                                    align: 'top',
+                                    anchor: 'end',
+                                    offset: 2,
+                                    color: '#e2e8f0',
+                                    font: { family: 'JetBrains Mono', size: 10, weight: '600' },
+                                    formatter: (v) => v > 0 ? v : ''
+                                }
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: { padding: { top: 22, right: 14, left: 6, bottom: 4 } },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#0E1320',
+                                titleColor: '#f8fafc',
+                                bodyColor: '#e2e8f0',
+                                borderColor: '#334155',
+                                borderWidth: 1,
+                                padding: 10,
+                                callbacks: {
+                                    title: (items) => labels[items[0].dataIndex] || items[0].label,
+                                    afterBody: (items) => {
+                                        const act = values[items[0].dataIndex] || 0;
+                                        const diff = act - WEEKLY_TARGET;
+                                        const pct = ((act / WEEKLY_TARGET) * 100).toFixed(1).replace('.', ',');
+                                        const sign = diff >= 0 ? '+' : '';
+                                        return [
+                                            `Selisih: ${sign}${fmt(diff)} FA`,
+                                            `Pencapaian: ${pct}%`
+                                        ];
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(148, 163, 184, 0.06)', drawBorder: false },
+                                ticks: { color: '#94a3b8', font: { family: 'Inter', size: 10 } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                suggestedMax: Math.max(WEEKLY_TARGET + 30, ...values),
+                                grace: '16%',
+                                grid: { color: 'rgba(148, 163, 184, 0.07)', drawBorder: false },
+                                ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 } }
+                            }
+                        }
+                    }
+                });
+            }
         }
 
         function renderDailyProgressModule() {
